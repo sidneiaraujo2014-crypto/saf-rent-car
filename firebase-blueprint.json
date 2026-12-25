@@ -1,0 +1,1489 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "ERP user profile with granular RBAC role, 2FA flag, and company/branch restrictions",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128 },
+        "displayName": { "type": "string", "maxLength": 120 },
+        "email": { "type": "string", "format": "email", "maxLength": 180 },
+        "role": { "type": "string", "maxLength": 64 },
+        "jobTitle": { "type": "string", "maxLength": 100 },
+        "department": { "type": "string", "maxLength": 80 },
+        "active": { "type": "boolean" },
+        "accountStatus": { "type": "string", "enum": ["pending_approval", "active", "invited", "blocked", "deactivated", "archived"] },
+        "blockedReason": { "type": "string", "maxLength": 240 },
+        "twoFactorEnabled": { "type": "boolean" },
+        "allowedCompanyIds": { "type": "array" },
+        "allowedBranchIds": { "type": "array" },
+        "authorizedPanels": { "type": "array" },
+        "linkedClientId": { "type": "string", "maxLength": 128 },
+        "linkedDriverId": { "type": "string", "maxLength": 128 },
+        "scopedPermissions": { "type": "object" },
+        "boundFirebaseUid": { "type": "string", "maxLength": 128 },
+        "approvedAt": { "type": "string", "maxLength": 40 },
+        "approvedBy": { "type": "string", "maxLength": 120 },
+        "archived": { "type": "boolean" },
+        "archivedAt": { "type": "string", "maxLength": 40 },
+        "archivedBy": { "type": "string", "maxLength": 120 },
+        "invitedAt": { "type": "string", "maxLength": 40 },
+        "invitedBy": { "type": "string", "maxLength": 120 },
+        "deactivatedAt": { "type": "string", "maxLength": 40 },
+        "deactivatedBy": { "type": "string", "maxLength": 120 },
+        "lastLoginAt": { "type": "string", "maxLength": 40 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "displayName", "email", "role", "active", "createdAt", "updatedAt"]
+    },
+    "UserMfaConfig": {
+      "title": "UserMfaConfig",
+      "description": "Private TOTP 2FA secret and backup codes strictly isolated per user",
+      "type": "object",
+      "properties": {
+        "enabled": { "type": "boolean" },
+        "secret": { "type": "string", "maxLength": 128 },
+        "backupCodes": { "type": "array" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["enabled", "secret", "backupCodes", "updatedAt"]
+    },
+    "AdminRecord": {
+      "title": "AdminRecord",
+      "description": "Trusted administrator / superadministrator privileges registry",
+      "type": "object",
+      "properties": {
+        "email": { "type": "string", "format": "email", "maxLength": 180 },
+        "role": { "type": "string", "maxLength": 40 },
+        "grantedBy": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["email", "grantedBy", "createdAt"]
+    },
+    "RoleDefinition": {
+      "title": "RoleDefinition",
+      "description": "Custom or overridden RBAC role profile with 19 granular permissions per module",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "maxLength": 80 },
+        "description": { "type": "string", "maxLength": 300 },
+        "isSystem": { "type": "boolean" },
+        "isGlobalSuperAdmin": { "type": "boolean" },
+        "permissions": { "type": "object" },
+        "ownerId": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "description", "isSystem", "permissions", "ownerId", "createdAt", "updatedAt"]
+    },
+    "CompanyConfig": {
+      "title": "CompanyConfig",
+      "description": "Multi-company profile for Portugal and Brazil with tax regime, document series, contract templates, signature, rules, deposits, penalties, and branches",
+      "type": "object",
+      "properties": {
+        "companyName": { "type": "string", "maxLength": 150 },
+        "tradeName": { "type": "string", "maxLength": 120 },
+        "taxId": { "type": "string", "maxLength": 40 },
+        "country": { "type": "string", "enum": ["PT", "BR"] },
+        "currency": { "type": "string", "maxLength": 10 },
+        "address": { "type": "string", "maxLength": 240 },
+        "postalCode": { "type": "string", "maxLength": 24 },
+        "city": { "type": "string", "maxLength": 80 },
+        "phone": { "type": "string", "maxLength": 40 },
+        "whatsapp": { "type": "string", "maxLength": 40 },
+        "email": { "type": "string", "maxLength": 160 },
+        "website": { "type": "string", "maxLength": 200 },
+        "logoUrl": { "type": "string", "maxLength": 180000 },
+        "signatureUrl": { "type": "string", "maxLength": 180000 },
+        "shareCapital": { "type": "string", "maxLength": 60 },
+        "commercialData": { "type": "string", "maxLength": 240 },
+        "cae": { "type": "string", "maxLength": 120 },
+        "iban": { "type": "string", "maxLength": 64 },
+        "bicSwift": { "type": "string", "maxLength": 32 },
+        "vatRegime": { "type": "string", "maxLength": 140 },
+        "taxRate": { "type": "number" },
+        "retentionRate": { "type": "number" },
+        "fiscalNotes": { "type": "string", "maxLength": 1000 },
+        "documentSeries": { "type": "array" },
+        "contractTemplates": { "type": "array" },
+        "rentalRules": { "type": "object" },
+        "depositConfig": { "type": "object" },
+        "penaltiesConfig": { "type": "object" },
+        "autoNumbering": { "type": "object" },
+        "branches": { "type": "array" },
+        "documentAlertDays": { "type": "array" },
+        "vehicleCatalog": { "type": "object" },
+        "financeAccountingRules": { "type": "object" },
+        "timezone": { "type": "string", "maxLength": 64 },
+        "defaultLanguage": { "type": "string", "enum": ["pt-PT", "pt-BR", "en", "fr"] },
+        "active": { "type": "boolean" },
+        "ownerId": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["companyName", "tradeName", "country", "currency", "defaultLanguage", "active", "ownerId", "createdAt", "updatedAt"]
+    },
+    "UserSession": {
+      "title": "UserSession",
+      "description": "Active authenticated user session with remote revocation support",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128 },
+        "userEmail": { "type": "string", "maxLength": 180 },
+        "userName": { "type": "string", "maxLength": 120 },
+        "deviceLabel": { "type": "string", "maxLength": 180 },
+        "companyId": { "type": "string", "maxLength": 128 },
+        "revoked": { "type": "boolean" },
+        "startedAt": { "type": "string", "format": "date-time" },
+        "lastSeenAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "userEmail", "userName", "deviceLabel", "revoked", "startedAt", "lastSeenAt"]
+    },
+    "AccessLog": {
+      "title": "AccessLog",
+      "description": "Immutable security log of logins, logouts, 2FA checks, and session revocations",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128 },
+        "userEmail": { "type": "string", "maxLength": 180 },
+        "userName": { "type": "string", "maxLength": 120 },
+        "eventType": { "type": "string", "maxLength": 40 },
+        "deviceLabel": { "type": "string", "maxLength": 180 },
+        "companyId": { "type": "string", "maxLength": 128 },
+        "details": { "type": "string", "maxLength": 300 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "userEmail", "userName", "eventType", "deviceLabel", "createdAt"]
+    },
+    "AuditLog": {
+      "title": "AuditLog",
+      "description": "Immutable record-level audit trail capturing before and after values, actor identity, and timestamp",
+      "type": "object",
+      "properties": {
+        "actorUid": { "type": "string", "maxLength": 128 },
+        "actorName": { "type": "string", "maxLength": 120 },
+        "actorEmail": { "type": "string", "maxLength": 180 },
+        "companyId": { "type": "string", "maxLength": 128 },
+        "companyName": { "type": "string", "maxLength": 150 },
+        "branchId": { "type": "string", "maxLength": 128 },
+        "branchName": { "type": "string", "maxLength": 120 },
+        "module": { "type": "string", "maxLength": 40 },
+        "recordId": { "type": "string", "maxLength": 128 },
+        "recordLabel": { "type": "string", "maxLength": 180 },
+        "action": {
+          "type": "string",
+          "enum": [
+            "create", "update", "archive", "soft_delete", "restore", "permanent_delete",
+            "approve", "cancel", "import", "export", "settle", "reverse",
+            "permission_change", "access_denied", "sensitive_access",
+            "user_invited", "user_deactivated", "user_archived", "user_approved",
+            "admin_uid_bound", "session_revoked"
+          ]
+        },
+        "origin": { "type": "string", "enum": ["user", "integration", "automation"] },
+        "integrationName": { "type": "string", "maxLength": 80 },
+        "triggeredByUid": { "type": "string", "maxLength": 128 },
+        "triggeredByName": { "type": "string", "maxLength": 120 },
+        "outcome": { "type": "string", "enum": ["success", "denied", "failed"] },
+        "reason": { "type": "string", "maxLength": 300 },
+        "vehiclePlate": { "type": "string", "maxLength": 24 },
+        "contractNumber": { "type": "string", "maxLength": 64 },
+        "utcTimestamp": { "type": "string", "maxLength": 40 },
+        "changedFields": { "type": "array" },
+        "beforeData": { "type": "object" },
+        "afterData": { "type": "object" },
+        "addedPermissions": { "type": "array" },
+        "removedPermissions": { "type": "array" },
+        "details": { "type": "string", "maxLength": 600 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["actorUid", "actorName", "actorEmail", "module", "recordId", "recordLabel", "action", "createdAt"]
+    },
+    "Vehicle": {
+      "title": "Vehicle",
+      "description": "Fleet vehicle with full 360-degree technical, financial, insurance, IPO, IUC, GPS, media, and external integration fields",
+      "type": "object",
+      "properties": {
+        "companyId": { "type": "string", "maxLength": 128 },
+        "branchId": { "type": "string", "maxLength": 128 },
+        "ownerType": { "type": "string", "enum": ["group_company", "external_partner", "private_owner"] },
+        "ownerCompanyId": { "type": "string", "maxLength": 128 },
+        "ownerCompanyName": { "type": "string", "maxLength": 160 },
+        "ownerCompanyNif": { "type": "string", "maxLength": 32 },
+        "custodyStatus": { "type": "string", "enum": ["own", "loaned", "transferred"] },
+        "loanedToCompanyId": { "type": "string", "maxLength": 128 },
+        "loanedToCompanyName": { "type": "string", "maxLength": 160 },
+        "loanStartDate": { "type": "string", "maxLength": 32 },
+        "loanExpectedReturnDate": { "type": "string", "maxLength": 32 },
+        "loanReason": { "type": "string", "maxLength": 300 },
+        "interCompanyTransfers": { "type": "array" },
+        "plate": { "type": "string", "maxLength": 24 },
+        "brand": { "type": "string", "maxLength": 80 },
+        "model": { "type": "string", "maxLength": 100 },
+        "internalCode": { "type": "string", "maxLength": 40 },
+        "plateCountry": { "type": "string", "maxLength": 12 },
+        "plateHistory": { "type": "array" },
+        "firstRegistrationDate": { "type": "string", "maxLength": 32 },
+        "portugalRegistrationDate": { "type": "string", "maxLength": 32 },
+        "version": { "type": "string", "maxLength": 120 },
+        "year": { "type": "number" },
+        "color": { "type": "string", "maxLength": 60 },
+        "bodyType": { "type": "string", "maxLength": 32 },
+        "vin": { "type": "string", "maxLength": 40 },
+        "fuelType": { "type": "string", "enum": ["diesel", "petrol", "lpg", "hybrid", "plugin_hybrid", "electric", "other"] },
+        "hybridCombustionFuel": { "type": "string", "enum": ["petrol", "diesel", "lpg", "other"] },
+        "transmission": { "type": "string", "enum": ["manual", "automatic", "semi_automatic"] },
+        "doors": { "type": "number" },
+        "authorizedUses": { "type": "array" },
+        "status": { "type": "string", "enum": ["available", "reserved", "rented", "tvde", "uber_eats", "slot", "maintenance", "damaged", "blocked", "for_sale", "sold", "inactive"] },
+        "currentKm": { "type": "number" },
+        "initialKm": { "type": "number" },
+        "mileageHistory": { "type": "array" },
+        "accountingClassification": { "type": "string", "enum": ["fixed_asset_tangible", "inventory_merchandise", "financial_leasing", "operating_lease"] },
+        "purchaseExpenses": { "type": "array" },
+        "dailyRate": { "type": "number" },
+        "deletedAt": { "type": "string", "maxLength": 40 },
+        "deletedBy": { "type": "string", "maxLength": 128 },
+        "ownerId": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["plate", "brand", "model", "year", "fuelType", "status", "currentKm", "dailyRate", "ownerId", "createdAt", "updatedAt"]
+    },
+    "VehiclePrivateAttachment": {
+      "title": "VehiclePrivateAttachment",
+      "description": "Private vehicle purchase invoices, expense receipts, DUA, insurance, IPO, IUC, and TVDE documents protected by RBAC",
+      "type": "object",
+      "properties": {
+        "vehicleId": { "type": "string", "maxLength": 128 },
+        "category": { "type": "string", "enum": ["purchase_invoice", "purchase_expense", "dua", "insurance", "ipo", "iuc", "tvde", "other"] },
+        "title": { "type": "string", "maxLength": 160 },
+        "fileName": { "type": "string", "maxLength": 180 },
+        "mimeType": { "type": "string", "maxLength": 80 },
+        "dataUrl": { "type": "string", "maxLength": 750000 },
+        "isFinancialSensitive": { "type": "boolean" },
+        "uploadedBy": { "type": "string", "maxLength": 120 },
+        "uploadedByUid": { "type": "string", "maxLength": 128 },
+        "uploadedAt": { "type": "string", "maxLength": 40 },
+        "ownerId": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["vehicleId", "category", "title", "fileName", "mimeType", "dataUrl", "uploadedBy", "uploadedByUid", "uploadedAt", "ownerId", "createdAt", "updatedAt"]
+    },
+    "Client": {
+      "title": "Client",
+      "description": "Rent-a-car customer (individual/company) or TVDE driver profile with ID, driving license, attachments, and TVDE profile",
+      "type": "object",
+      "properties": {
+        "companyId": { "type": "string", "maxLength": 128 },
+        "clientCode": { "type": "string", "maxLength": 40 },
+        "entityKind": { "type": "string", "enum": ["individual", "company"] },
+        "name": { "type": "string", "maxLength": 160 },
+        "type": { "type": "string", "enum": ["client", "driver", "both"] },
+        "nif": { "type": "string", "maxLength": 30 },
+        "cpfCnpj": { "type": "string", "maxLength": 30 },
+        "nationality": { "type": "string", "maxLength": 80 },
+        "birthDate": { "type": "string", "maxLength": 32 },
+        "email": { "type": "string", "maxLength": 160 },
+        "phone": { "type": "string", "maxLength": 40 },
+        "whatsapp": { "type": "string", "maxLength": 40 },
+        "address": { "type": "string", "maxLength": 260 },
+        "postalCode": { "type": "string", "maxLength": 24 },
+        "profession": { "type": "string", "maxLength": 100 },
+        "companyLabel": { "type": "string", "maxLength": 140 },
+        "iban": { "type": "string", "maxLength": 64 },
+        "emergencyContactName": { "type": "string", "maxLength": 120 },
+        "emergencyContactPhone": { "type": "string", "maxLength": 40 },
+        "photoUrl": { "type": "string", "maxLength": 180000 },
+        "creditLimit": { "type": "number" },
+        "idDocument": { "type": "object" },
+        "drivingLicense": { "type": "object" },
+        "attachments": { "type": "array" },
+        "tvdeProfile": { "type": "object" },
+        "status": { "type": "string", "enum": ["active", "overdue", "blocked"] },
+        "deletedAt": { "type": "string", "maxLength": 40 },
+        "ownerId": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "type", "status", "ownerId", "createdAt", "updatedAt"]
+    },
+    "Contract": {
+      "title": "Contract",
+      "description": "Rental, reservation, TVDE, SLOT, or commercial contract scoped to company with versioned template reference, immutable signed snapshot, linked renewals/addenda, and idempotent finance confirmation",
+      "type": "object",
+      "properties": {
+        "companyId": { "type": "string", "maxLength": 128 },
+        "contractNumber": { "type": "string", "maxLength": 40 },
+        "templateId": { "type": "string", "maxLength": 80 },
+        "templateName": { "type": "string", "maxLength": 160 },
+        "templateVersion": { "type": "number" },
+        "vehicleId": { "type": "string", "maxLength": 128 },
+        "clientId": { "type": "string", "maxLength": 128 },
+        "partyId": { "type": "string", "maxLength": 128 },
+        "startTime": { "type": "string", "maxLength": 12 },
+        "endTime": { "type": "string", "maxLength": 12 },
+        "indefiniteDuration": { "type": "boolean" },
+        "nextClosingDate": { "type": "string", "maxLength": 32 },
+        "nextDueDate": { "type": "string", "maxLength": 32 },
+        "nextCycleStart": { "type": "string", "maxLength": 32 },
+        "nextCycleEnd": { "type": "string", "maxLength": 32 },
+        "closingWeekday": { "type": "number" },
+        "initialTotalDue": { "type": "number" },
+        "paymentSchedule": { "type": "array" },
+        "responsibleDriverName": { "type": "string", "maxLength": 160 },
+        "signedTemplateId": { "type": "string", "maxLength": 80 },
+        "signedTemplateName": { "type": "string", "maxLength": 160 },
+        "signedTemplateVersion": { "type": "number" },
+        "signedDocumentHash": { "type": "string", "maxLength": 64 },
+        "parentContractId": { "type": "string", "maxLength": 128 },
+        "relationKind": { "type": "string", "enum": ["addendum", "renewal"] },
+        "sourceReservationId": { "type": "string", "maxLength": 128 },
+        "financeConfirmationKey": { "type": "string", "maxLength": 128 },
+        "status": { "type": "string", "enum": ["draft", "reserved", "active", "completed", "cancelled"] },
+        "deletedAt": { "type": "string", "maxLength": 40 },
+        "ownerId": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["contractNumber", "vehicleId", "vehiclePlate", "clientId", "clientName", "type", "startDate", "endDate", "billingCycle", "rateAmount", "totalValue", "depositAmount", "depositStatus", "status", "ownerId", "createdAt", "updatedAt"]
+    },
+    "BankAccount": {
+      "title": "BankAccount",
+      "description": "Treasury bank account scoped to company",
+      "type": "object",
+      "properties": {
+        "companyId": { "type": "string", "maxLength": 128 },
+        "name": { "type": "string", "maxLength": 100 },
+        "bankName": { "type": "string", "maxLength": 100 },
+        "iban": { "type": "string", "maxLength": 64 },
+        "bicSwift": { "type": "string", "maxLength": 32 },
+        "currentBalance": { "type": "number" },
+        "deletedAt": { "type": "string", "maxLength": 40 },
+        "ownerId": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "bankName", "accountType", "initialBalance", "currentBalance", "currency", "active", "ownerId", "createdAt", "updatedAt"]
+    },
+    "Transaction": {
+      "title": "Transaction",
+      "description": "Financial income or expense ledger entry scoped to company (receivables, payables, partial payments, renegotiations, approvals, reconciliation)",
+      "type": "object",
+      "properties": {
+        "companyId": { "type": "string", "maxLength": 128 },
+        "reference": { "type": "string", "maxLength": 50 },
+        "type": { "type": "string", "enum": ["income", "expense"] },
+        "category": { "type": "string", "enum": ["rental", "tvde_uber", "tvde_bolt", "tvde_eats", "workshop_income", "deposit", "vehicle_sale", "installment", "services", "direct_cost", "cost_of_sold_vehicles", "purchase", "parts", "rent", "fuel", "tolls", "insurance", "financing", "financing_interest", "maintenance", "tires", "salary", "commissions", "depreciation", "tax", "income_tax", "other"] },
+        "amount": { "type": "number" },
+        "paidAmount": { "type": "number" },
+        "interestAmount": { "type": "number" },
+        "discountAmount": { "type": "number" },
+        "competenceDate": { "type": "string", "maxLength": 32 },
+        "vatRate": { "type": "number" },
+        "netAmount": { "type": "number" },
+        "vatAmount": { "type": "number" },
+        "financingPrincipal": { "type": "number" },
+        "financingInterest": { "type": "number" },
+        "costCenterId": { "type": "string", "maxLength": 128 },
+        "operationType": { "type": "string", "maxLength": 40 },
+        "invoiceId": { "type": "string", "maxLength": 128 },
+        "accountingEntryId": { "type": "string", "maxLength": 128 },
+        "supplierName": { "type": "string", "maxLength": 140 },
+        "costNature": { "type": "string", "enum": ["fixed", "variable"] },
+        "isRecurring": { "type": "boolean" },
+        "recurrenceInterval": { "type": "string", "enum": ["none", "weekly", "monthly", "quarterly", "annual"] },
+        "approvalStatus": { "type": "string", "enum": ["pending", "approved", "rejected"] },
+        "reconciled": { "type": "boolean" },
+        "reconciledLineIds": { "type": "array" },
+        "serviceStartDate": { "type": "string", "maxLength": 32 },
+        "serviceEndDate": { "type": "string", "maxLength": 32 },
+        "sourceEventKey": { "type": "string", "maxLength": 160 },
+        "sourceDocType": { "type": "string", "maxLength": 40 },
+        "sourceDocId": { "type": "string", "maxLength": 128 },
+        "coveredIntegrationRecordIds": { "type": "array" },
+        "costAllocations": { "type": "array" },
+        "attachments": { "type": "array" },
+        "installmentGroupId": { "type": "string", "maxLength": 80 },
+        "installmentNumber": { "type": "number" },
+        "installmentTotal": { "type": "number" },
+        "isReversal": { "type": "boolean" },
+        "reversesTransactionId": { "type": "string", "maxLength": 128 },
+        "reversedByTransactionId": { "type": "string", "maxLength": 128 },
+        "reversalReason": { "type": "string", "maxLength": 400 },
+        "assetDestination": { "type": "string", "enum": ["fleet_asset", "resale_inventory", "operating_expense"] },
+        "changeHistory": { "type": "array" },
+        "deletedAt": { "type": "string", "maxLength": 40 },
+        "ownerId": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["reference", "type", "category", "description", "amount", "date", "dueDate", "status", "paymentMethod", "ownerId", "createdAt", "updatedAt"]
+    },
+    "TvdeEarning": {
+      "title": "TvdeEarning",
+      "description": "Uber and Bolt platform settlement records scoped to company",
+      "type": "object",
+      "properties": {
+        "companyId": { "type": "string", "maxLength": 128 },
+        "platform": { "type": "string", "enum": ["uber", "bolt", "uber_eats", "other"] },
+        "netAmount": { "type": "number" },
+        "deletedAt": { "type": "string", "maxLength": 40 },
+        "ownerId": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["platform", "driverId", "driverName", "vehicleId", "vehiclePlate", "periodStart", "periodEnd", "grossAmount", "platformFee", "netAmount", "status", "ownerId", "createdAt", "updatedAt"]
+    },
+    "FleetDocument": {
+      "title": "FleetDocument",
+      "description": "Compliance document scoped to company",
+      "type": "object",
+      "properties": {
+        "companyId": { "type": "string", "maxLength": 128 },
+        "title": { "type": "string", "maxLength": 140 },
+        "expiryDate": { "type": "string", "maxLength": 32 },
+        "deletedAt": { "type": "string", "maxLength": 40 },
+        "ownerId": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "docType", "entityType", "entityLabel", "expiryDate", "ownerId", "createdAt", "updatedAt"]
+    },
+    "MaintenanceOrder": {
+      "title": "MaintenanceOrder",
+      "description": "Workshop maintenance order scoped to company",
+      "type": "object",
+      "properties": {
+        "companyId": { "type": "string", "maxLength": 128 },
+        "vehicleId": { "type": "string", "maxLength": 128 },
+        "cost": { "type": "number" },
+        "deletedAt": { "type": "string", "maxLength": 40 },
+        "ownerId": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["vehicleId", "vehiclePlate", "type", "description", "entryDate", "cost", "status", "ownerId", "createdAt", "updatedAt"]
+    },
+    "ClientEvent": {
+      "title": "ClientEvent",
+      "description": "Customer or driver incident (sinistro) and traffic fine (multa) history record",
+      "type": "object",
+      "properties": {
+        "companyId": { "type": "string", "maxLength": 128 },
+        "eventType": { "type": "string", "enum": ["incident", "fine"] },
+        "clientId": { "type": "string", "maxLength": 128 },
+        "clientName": { "type": "string", "maxLength": 160 },
+        "vehiclePlate": { "type": "string", "maxLength": 24 },
+        "date": { "type": "string", "maxLength": 32 },
+        "title": { "type": "string", "maxLength": 180 },
+        "amount": { "type": "number" },
+        "status": { "type": "string", "enum": ["open", "paid", "disputed", "resolved"] },
+        "ownerId": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["eventType", "clientId", "clientName", "date", "title", "amount", "status", "ownerId", "createdAt", "updatedAt"]
+    },
+    "DriverVehicleAssignment": {
+      "title": "DriverVehicleAssignment",
+      "description": "TVDE driver-to-vehicle association history with exact start and end date-time",
+      "type": "object",
+      "properties": {
+        "companyId": { "type": "string", "maxLength": 128 },
+        "driverId": { "type": "string", "maxLength": 128 },
+        "driverName": { "type": "string", "maxLength": 160 },
+        "vehicleId": { "type": "string", "maxLength": 128 },
+        "vehiclePlate": { "type": "string", "maxLength": 24 },
+        "startDateTime": { "type": "string", "maxLength": 40 },
+        "endDateTime": { "type": "string", "maxLength": 40 },
+        "active": { "type": "boolean" },
+        "ownerId": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["driverId", "driverName", "vehicleId", "vehiclePlate", "startDateTime", "active", "ownerId", "createdAt", "updatedAt"]
+    },
+    "DriverSettlement": {
+      "title": "DriverSettlement",
+      "description": "Weekly automated TVDE driver settlement with earnings, commissions, rent, fuel, tolls, advances, discounts, payments, and balance",
+      "type": "object",
+      "properties": {
+        "companyId": { "type": "string", "maxLength": 128 },
+        "driverId": { "type": "string", "maxLength": 128 },
+        "driverName": { "type": "string", "maxLength": 160 },
+        "periodStart": { "type": "string", "maxLength": 32 },
+        "periodEnd": { "type": "string", "maxLength": 32 },
+        "otherCredits": { "type": "number" },
+        "adminFeeAmount": { "type": "number" },
+        "depositDeduction": { "type": "number" },
+        "damageCost": { "type": "number" },
+        "otherDebits": { "type": "number" },
+        "netSettlement": { "type": "number" },
+        "newBalance": { "type": "number" },
+        "status": { "type": "string", "enum": ["open", "settled"] },
+        "ownerId": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["driverId", "driverName", "periodStart", "periodEnd", "uberGross", "boltGross", "uberEatsGross", "totalGross", "commissionPct", "companyPct", "driverShare", "companyShare", "weeklyRent", "fuelCost", "tollsCost", "advances", "discounts", "paymentsMade", "netSettlement", "previousBalance", "newBalance", "status", "ownerId", "createdAt", "updatedAt"]
+    },
+    "VehicleMovement": {
+      "title": "VehicleMovement",
+      "description": "Automatic operational vehicle movement log (deliveries, returns, substitutions, workshop, transfers)",
+      "type": "object",
+      "properties": {
+        "companyId": { "type": "string", "maxLength": 128 },
+        "vehicleId": { "type": "string", "maxLength": 128 },
+        "vehiclePlate": { "type": "string", "maxLength": 24 },
+        "movementType": { "type": "string", "enum": ["delivery", "return", "substitution", "maintenance_in", "maintenance_out", "transfer", "status_change"] },
+        "dateTime": { "type": "string", "maxLength": 40 },
+        "ownerId": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["vehicleId", "vehiclePlate", "movementType", "dateTime", "ownerId", "createdAt", "updatedAt"]
+    },
+    "VehicleInspection": {
+      "title": "VehicleInspection",
+      "description": "Smart delivery and return checklist with 7-zone guided photos, resumable 360°/damage videos, side-by-side AI comparison, approval-gated charges, immutable signed versions, and signatures",
+      "type": "object",
+      "properties": {
+        "companyId": { "type": "string", "maxLength": 128 },
+        "inspectionNumber": { "type": "string", "maxLength": 40 },
+        "inspectionType": { "type": "string", "enum": ["delivery", "return"] },
+        "substitutionLeg": { "type": "string", "enum": ["initial", "return_original", "delivery_replacement"] },
+        "vehicleId": { "type": "string", "maxLength": 128 },
+        "vehiclePlate": { "type": "string", "maxLength": 24 },
+        "staffName": { "type": "string", "maxLength": 120 },
+        "dateTime": { "type": "string", "maxLength": 40 },
+        "odometerKm": { "type": "number" },
+        "fuelLevelPct": { "type": "number" },
+        "walkaroundVideos": { "type": "array" },
+        "aiQualityWarnings": { "type": "array" },
+        "chargeProposals": { "type": "array" },
+        "version": { "type": "number" },
+        "previousVersionId": { "type": "string", "maxLength": 128 },
+        "supersededById": { "type": "string", "maxLength": 128 },
+        "correctionReason": { "type": "string", "maxLength": 400 },
+        "signedSnapshotHash": { "type": "string", "maxLength": 64 },
+        "status": { "type": "string", "enum": ["draft", "completed"] },
+        "ownerId": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["inspectionNumber", "inspectionType", "vehicleId", "vehiclePlate", "staffName", "dateTime", "odometerKm", "fuelLevelPct", "cleanlinessState", "checklist", "damageMarkers", "status", "ownerId", "createdAt", "updatedAt"]
+    },
+    "DepositRecord": {
+      "title": "DepositRecord",
+      "description": "Refundable security deposit management (receipts, pre-authorizations, justified deductions, admin approval, 10-day return workflow, excluded from revenue)",
+      "type": "object",
+      "properties": {
+        "companyId": { "type": "string", "maxLength": 128 },
+        "depositNumber": { "type": "string", "maxLength": 40 },
+        "clientName": { "type": "string", "maxLength": 140 },
+        "mode": { "type": "string", "enum": ["receipt", "pre_authorization"] },
+        "status": { "type": "string", "enum": ["pre_authorized", "held", "partial_refund", "refunded", "retained"] },
+        "amount": { "type": "number" },
+        "deductedAmount": { "type": "number" },
+        "refundedAmount": { "type": "number" },
+        "remainingAmount": { "type": "number" },
+        "returnAfterDays": { "type": "number" },
+        "expectedRefundDate": { "type": "string", "maxLength": 32 },
+        "adminApprovalStatus": { "type": "string", "enum": ["pending", "approved", "rejected"] },
+        "isRefundable": { "type": "boolean" },
+        "ownerId": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["depositNumber", "clientName", "mode", "status", "amount", "deductedAmount", "refundedAmount", "remainingAmount", "receivedDate", "returnAfterDays", "expectedRefundDate", "paymentMethod", "adminApprovalStatus", "isRefundable", "ownerId", "createdAt", "updatedAt"]
+    },
+    "CashSession": {
+      "title": "CashSession",
+      "description": "Cash drawer opening and closing session with expected vs. counted balance audit",
+      "type": "object",
+      "properties": {
+        "companyId": { "type": "string", "maxLength": 128 },
+        "sessionNumber": { "type": "string", "maxLength": 40 },
+        "bankAccountId": { "type": "string", "maxLength": 128 },
+        "accountName": { "type": "string", "maxLength": 100 },
+        "openingDate": { "type": "string", "maxLength": 40 },
+        "openingBalance": { "type": "number" },
+        "status": { "type": "string", "enum": ["open", "closed"] },
+        "ownerId": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["sessionNumber", "bankAccountId", "accountName", "openingDate", "openingBalance", "openedBy", "status", "ownerId", "createdAt", "updatedAt"]
+    },
+    "BankTransfer": {
+      "title": "BankTransfer",
+      "description": "Internal transfer between company bank or cash accounts",
+      "type": "object",
+      "properties": {
+        "companyId": { "type": "string", "maxLength": 128 },
+        "reference": { "type": "string", "maxLength": 50 },
+        "fromAccountId": { "type": "string", "maxLength": 128 },
+        "toAccountId": { "type": "string", "maxLength": 128 },
+        "amount": { "type": "number" },
+        "date": { "type": "string", "maxLength": 32 },
+        "ownerId": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["reference", "fromAccountId", "fromAccountName", "toAccountId", "toAccountName", "amount", "date", "ownerId", "createdAt", "updatedAt"]
+    },
+    "BankStatementLine": {
+      "title": "BankStatementLine",
+      "description": "Imported CSV or OFX bank statement transaction line for duplicate-safe reconciliation",
+      "type": "object",
+      "properties": {
+        "companyId": { "type": "string", "maxLength": 128 },
+        "bankAccountId": { "type": "string", "maxLength": 128 },
+        "date": { "type": "string", "maxLength": 32 },
+        "amount": { "type": "number" },
+        "type": { "type": "string", "enum": ["credit", "debit"] },
+        "dedupHash": { "type": "string", "maxLength": 128 },
+        "sourceFormat": { "type": "string", "enum": ["csv", "ofx"] },
+        "status": { "type": "string", "enum": ["unmatched", "matched", "ignored"] },
+        "matchedTransactionIds": { "type": "array" },
+        "matchedTransactionRefs": { "type": "array" },
+        "matchedAllocations": { "type": "array" },
+        "matchDivergenceAmount": { "type": "number" },
+        "ambiguousMatchCount": { "type": "number" },
+        "requiresReview": { "type": "boolean" },
+        "ownerId": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["bankAccountId", "date", "amount", "type", "description", "dedupHash", "sourceFormat", "status", "importedBatchId", "ownerId", "createdAt", "updatedAt"]
+    },
+    "SncAccount": {
+      "title": "SncAccount",
+      "description": "Portuguese SNC Chart of Accounts node (classes 1-8, accounts & subaccounts, accountant validation)",
+      "type": "object",
+      "properties": {
+        "companyId": { "type": "string", "maxLength": 128 },
+        "code": { "type": "string", "maxLength": 24 },
+        "name": { "type": "string", "maxLength": 160 },
+        "sncClass": { "type": "number" },
+        "accountType": { "type": "string", "enum": ["asset", "liability", "equity", "revenue", "expense", "result"] },
+        "isSummary": { "type": "boolean" },
+        "defaultNature": { "type": "string", "enum": ["debit", "credit"] },
+        "accountantValidated": { "type": "boolean" },
+        "active": { "type": "boolean" },
+        "ownerId": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["code", "name", "sncClass", "accountType", "isSummary", "defaultNature", "accountantValidated", "active", "ownerId", "createdAt", "updatedAt"]
+    },
+    "CostCenter": {
+      "title": "CostCenter",
+      "description": "Accounting cost and profit center (including business units and individual fleet vehicles)",
+      "type": "object",
+      "properties": {
+        "companyId": { "type": "string", "maxLength": 128 },
+        "code": { "type": "string", "maxLength": 32 },
+        "name": { "type": "string", "maxLength": 140 },
+        "kind": { "type": "string", "enum": ["cost_center", "profit_center", "both"] },
+        "category": { "type": "string", "enum": ["rental", "tvde", "uber_eats", "slot", "buy_sell", "workshop", "admin", "marketing", "vehicle", "custom"] },
+        "active": { "type": "boolean" },
+        "ownerId": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["code", "name", "kind", "category", "active", "ownerId", "createdAt", "updatedAt"]
+    },
+    "JournalEntry": {
+      "title": "JournalEntry",
+      "description": "Balanced double-entry accounting journal entry (debits equal credits, VAT tags, depreciations, accruals, reversals)",
+      "type": "object",
+      "properties": {
+        "companyId": { "type": "string", "maxLength": 128 },
+        "entryNumber": { "type": "string", "maxLength": 40 },
+        "date": { "type": "string", "maxLength": 32 },
+        "competenceDate": { "type": "string", "maxLength": 32 },
+        "period": { "type": "string", "maxLength": 16 },
+        "journalType": { "type": "string", "enum": ["operations", "sales", "purchases", "treasury", "depreciation", "accrual_deferral", "vat_settlement", "closing", "reversal"] },
+        "description": { "type": "string", "maxLength": 260 },
+        "lines": { "type": "array" },
+        "totalDebit": { "type": "number" },
+        "totalCredit": { "type": "number" },
+        "status": { "type": "string", "enum": ["posted", "reversed"] },
+        "ownerId": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["entryNumber", "date", "competenceDate", "period", "journalType", "description", "lines", "totalDebit", "totalCredit", "status", "ownerId", "createdAt", "updatedAt"]
+    },
+    "AccountingClosure": {
+      "title": "AccountingClosure",
+      "description": "Monthly or annual accounting period closure snapshot and lock",
+      "type": "object",
+      "properties": {
+        "companyId": { "type": "string", "maxLength": 128 },
+        "closureType": { "type": "string", "enum": ["monthly", "annual"] },
+        "period": { "type": "string", "maxLength": 16 },
+        "status": { "type": "string", "enum": ["open", "closed"] },
+        "totalRevenue": { "type": "number" },
+        "totalExpenses": { "type": "number" },
+        "netResult": { "type": "number" },
+        "vatPayable": { "type": "number" },
+        "entriesCount": { "type": "number" },
+        "closedBy": { "type": "string", "maxLength": 120 },
+        "closedAt": { "type": "string", "maxLength": 40 },
+        "ownerId": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["closureType", "period", "status", "totalRevenue", "totalExpenses", "netResult", "vatPayable", "entriesCount", "closedBy", "closedAt", "ownerId", "createdAt", "updatedAt"]
+    },
+    "InvoiceDocument": {
+      "title": "InvoiceDocument",
+      "description": "Integrated commercial and Portuguese fiscal document (quote, proforma, invoice, invoice-receipt, receipt, credit/debit note, guides) with ATCUD, QR, SAF-T PT and demo/certified API mode",
+      "type": "object",
+      "properties": {
+        "companyId": { "type": "string", "maxLength": 128 },
+        "docType": { "type": "string", "enum": ["quote", "proforma", "invoice", "invoice_receipt", "receipt", "credit_note", "debit_note", "delivery_guide", "transport_guide"] },
+        "seriesCode": { "type": "string", "maxLength": 32 },
+        "documentNumber": { "type": "string", "maxLength": 50 },
+        "issueDate": { "type": "string", "maxLength": 32 },
+        "dueDate": { "type": "string", "maxLength": 32 },
+        "competenceDate": { "type": "string", "maxLength": 32 },
+        "clientName": { "type": "string", "maxLength": 160 },
+        "items": { "type": "array" },
+        "subtotalNet": { "type": "number" },
+        "totalDiscount": { "type": "number" },
+        "totalVat": { "type": "number" },
+        "totalGross": { "type": "number" },
+        "paidAmount": { "type": "number" },
+        "pendingAmount": { "type": "number" },
+        "status": { "type": "string", "enum": ["draft", "issued", "partial", "paid", "cancelled"] },
+        "fiscalMode": { "type": "string", "enum": ["demo_test", "certified_api"] },
+        "provider": { "type": "string", "enum": ["none", "moloni", "invoicexpress", "vendus", "jasmin"] },
+        "atcud": { "type": "string", "maxLength": 64 },
+        "qrPayload": { "type": "string", "maxLength": 1000 },
+        "atCommunicationStatus": { "type": "string", "enum": ["demo_not_sent", "pending", "communicated", "error"] },
+        "ownerId": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["docType", "seriesCode", "documentNumber", "issueDate", "dueDate", "competenceDate", "clientName", "items", "subtotalNet", "totalDiscount", "totalVat", "totalGross", "paidAmount", "pendingAmount", "paymentMethod", "status", "fiscalMode", "provider", "atcud", "qrPayload", "atCommunicationStatus", "ownerId", "createdAt", "updatedAt"]
+    },
+    "Supplier": {
+      "title": "Supplier",
+      "description": "Supplier registry with tax ID, IBAN, payment terms, category, and 1-5 evaluation rating",
+      "type": "object",
+      "properties": {
+        "companyId": { "type": "string", "maxLength": 128 },
+        "code": { "type": "string", "maxLength": 40 },
+        "name": { "type": "string", "maxLength": 160 },
+        "nif": { "type": "string", "maxLength": 36 },
+        "category": { "type": "string", "enum": ["parts", "workshop", "fuel", "tires", "insurance", "vehicles", "services", "general"] },
+        "rating": { "type": "number" },
+        "active": { "type": "boolean" },
+        "ownerId": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["code", "name", "nif", "category", "rating", "active", "ownerId", "createdAt", "updatedAt"]
+    },
+    "PurchaseQuote": {
+      "title": "PurchaseQuote",
+      "description": "Request for quotation (RFQ) with multi-supplier price comparison and conversion to purchase order",
+      "type": "object",
+      "properties": {
+        "companyId": { "type": "string", "maxLength": 128 },
+        "quoteNumber": { "type": "string", "maxLength": 40 },
+        "title": { "type": "string", "maxLength": 180 },
+        "requestDate": { "type": "string", "maxLength": 32 },
+        "status": { "type": "string", "enum": ["draft", "sent", "comparing", "awarded", "cancelled"] },
+        "items": { "type": "array" },
+        "offers": { "type": "array" },
+        "ownerId": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["quoteNumber", "title", "requestDate", "status", "items", "offers", "ownerId", "createdAt", "updatedAt"]
+    },
+    "PurchaseOrder": {
+      "title": "PurchaseOrder",
+      "description": "Purchase order with approval workflow, goods receipt, automatic stock update, and vehicle/work-order/cost-center allocation",
+      "type": "object",
+      "properties": {
+        "companyId": { "type": "string", "maxLength": 128 },
+        "orderNumber": { "type": "string", "maxLength": 40 },
+        "supplierId": { "type": "string", "maxLength": 128 },
+        "supplierName": { "type": "string", "maxLength": 160 },
+        "orderDate": { "type": "string", "maxLength": 32 },
+        "items": { "type": "array" },
+        "subtotalNet": { "type": "number" },
+        "totalVat": { "type": "number" },
+        "totalGross": { "type": "number" },
+        "status": { "type": "string", "enum": ["draft", "pending_approval", "approved", "partially_received", "received", "cancelled"] },
+        "approvalStatus": { "type": "string", "enum": ["pending", "approved", "rejected"] },
+        "stockReceived": { "type": "boolean" },
+        "stockReceivedDate": { "type": "string" },
+        "linkedInvoiceIds": { "type": "array" },
+        "ownerId": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["orderNumber", "supplierId", "supplierName", "orderDate", "items", "subtotalNet", "totalVat", "totalGross", "status", "approvalStatus", "ownerId", "createdAt", "updatedAt"]
+    },
+    "SupplierInvoice": {
+      "title": "SupplierInvoice",
+      "description": "Supplier invoice, credit note, or return note with AT QR Code parsing, OCR extraction, field provenance, stock deduplication, AP linkage, and audit trail",
+      "type": "object",
+      "properties": {
+        "companyId": { "type": "string", "maxLength": 128 },
+        "docType": { "type": "string", "enum": ["invoice", "credit_note", "return_note"] },
+        "documentNumber": { "type": "string", "maxLength": 60 },
+        "supplierId": { "type": "string", "maxLength": 128 },
+        "supplierPartyId": { "type": "string", "maxLength": 128 },
+        "supplierName": { "type": "string", "maxLength": 160 },
+        "supplierNif": { "type": "string", "maxLength": 36 },
+        "buyerNif": { "type": "string", "maxLength": 36 },
+        "atcud": { "type": "string", "maxLength": 80 },
+        "entryMode": { "type": "string", "enum": ["qr", "ocr", "manual"] },
+        "accountingDestination": { "type": "string", "enum": ["operating_expense", "stock_inventory", "fleet_asset"] },
+        "issueDate": { "type": "string", "maxLength": 32 },
+        "dueDate": { "type": "string", "maxLength": 32 },
+        "items": { "type": "array" },
+        "subtotalNet": { "type": "number" },
+        "totalVat": { "type": "number" },
+        "totalGross": { "type": "number" },
+        "status": { "type": "string", "enum": ["draft", "pending", "approved", "paid", "cancelled"] },
+        "originalInvoiceId": { "type": "string", "maxLength": 128 },
+        "stockAlreadyReceivedViaOrder": { "type": "boolean" },
+        "costAllocations": { "type": "array" },
+        "linkedTransactionIds": { "type": "array" },
+        "coveredIntegrationRecordIds": { "type": "array" },
+        "changeHistory": { "type": "array" },
+        "ownerId": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["docType", "documentNumber", "supplierName", "issueDate", "dueDate", "items", "subtotalNet", "totalVat", "totalGross", "status", "ownerId", "createdAt", "updatedAt"]
+    },
+    "StockPart": {
+      "title": "StockPart",
+      "description": "Workshop spare parts and consumables inventory item with minimum stock alert, location, and weighted average cost",
+      "type": "object",
+      "properties": {
+        "companyId": { "type": "string", "maxLength": 128 },
+        "sku": { "type": "string", "maxLength": 60 },
+        "name": { "type": "string", "maxLength": 160 },
+        "category": { "type": "string", "enum": ["oil", "filters", "brakes", "tires", "battery", "timing", "suspension", "electrical", "body", "consumables", "other"] },
+        "unit": { "type": "string", "maxLength": 20 },
+        "currentQty": { "type": "number" },
+        "minStock": { "type": "number" },
+        "avgUnitCost": { "type": "number" },
+        "active": { "type": "boolean" },
+        "ownerId": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["sku", "name", "category", "unit", "currentQty", "minStock", "avgUnitCost", "active", "ownerId", "createdAt", "updatedAt"]
+    },
+    "StockMovement": {
+      "title": "StockMovement",
+      "description": "Auditable stock entry, exit, or inventory adjustment movement with weighted average cost snapshot",
+      "type": "object",
+      "properties": {
+        "companyId": { "type": "string", "maxLength": 128 },
+        "partId": { "type": "string", "maxLength": 128 },
+        "partSku": { "type": "string", "maxLength": 60 },
+        "partName": { "type": "string", "maxLength": 160 },
+        "movementType": { "type": "string", "enum": ["in", "out", "inventory_adjustment"] },
+        "date": { "type": "string", "maxLength": 32 },
+        "quantity": { "type": "number" },
+        "unitCost": { "type": "number" },
+        "totalCost": { "type": "number" },
+        "previousQty": { "type": "number" },
+        "newQty": { "type": "number" },
+        "newAvgCost": { "type": "number" },
+        "ownerId": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["partId", "partSku", "partName", "movementType", "date", "quantity", "unitCost", "totalCost", "previousQty", "newQty", "newAvgCost", "ownerId", "createdAt", "updatedAt"]
+    },
+    "IntegrationConfig": {
+      "title": "IntegrationConfig",
+      "description": "Non-secret sync schedule, column mappings, and last connection test metadata for official API connectors (credentials live only in server env)",
+      "type": "object",
+      "properties": {
+        "companyId": { "type": "string", "maxLength": 128 },
+        "platform": { "type": "string", "enum": ["uber", "bolt", "uber_eats", "prio", "galp", "via_verde", "cartrack"] },
+        "syncMode": { "type": "string", "enum": ["manual", "automatic"] },
+        "autoSyncIntervalHours": { "type": "number" },
+        "ownerId": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["platform", "syncMode", "autoSyncIntervalHours", "ownerId", "createdAt", "updatedAt"]
+    },
+    "IntegrationSyncLog": {
+      "title": "IntegrationSyncLog",
+      "description": "Execution log for API syncs and CSV/Excel/PDF imports with duplicate, unmatched, divergence, and error counters",
+      "type": "object",
+      "properties": {
+        "companyId": { "type": "string", "maxLength": 128 },
+        "platform": { "type": "string", "enum": ["uber", "bolt", "uber_eats", "prio", "galp", "via_verde", "cartrack"] },
+        "sourceType": { "type": "string", "enum": ["api", "csv", "xlsx", "pdf"] },
+        "startedAt": { "type": "string", "maxLength": 40 },
+        "completedAt": { "type": "string", "maxLength": 40 },
+        "status": { "type": "string", "enum": ["success", "partial", "error", "pending_config"] },
+        "totalRows": { "type": "number" },
+        "importedCount": { "type": "number" },
+        "duplicateCount": { "type": "number" },
+        "unmatchedCount": { "type": "number" },
+        "divergenceCount": { "type": "number" },
+        "errorCount": { "type": "number" },
+        "actorName": { "type": "string", "maxLength": 120 },
+        "ownerId": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["platform", "sourceType", "startedAt", "completedAt", "status", "totalRows", "importedCount", "duplicateCount", "unmatchedCount", "divergenceCount", "errorCount", "actorName", "ownerId", "createdAt", "updatedAt"]
+    },
+    "IntegrationRecord": {
+      "title": "IntegrationRecord",
+      "description": "Deduplicated operational record imported from Uber, Bolt, Uber Eats, Prio, Prio Electric, Galp, Via Verde, Cartrack, Drive360, or Vehicle Lookup for reconciliation and cross-module posting",
+      "type": "object",
+      "properties": {
+        "companyId": { "type": "string", "maxLength": 128 },
+        "platform": { "type": "string", "enum": ["uber", "bolt", "uber_eats", "prio", "prio_electric", "galp", "via_verde", "cartrack", "drive360", "vehicle_lookup"] },
+        "sourceType": { "type": "string", "enum": ["api", "csv", "xlsx", "pdf"] },
+        "externalHash": { "type": "string", "maxLength": 128 },
+        "recordDate": { "type": "string", "maxLength": 32 },
+        "vehiclePlate": { "type": "string", "maxLength": 32 },
+        "grossAmount": { "type": "number" },
+        "netAmount": { "type": "number" },
+        "matchStatus": { "type": "string", "enum": ["matched", "unmatched", "divergence", "approved", "billed", "ignored"] },
+        "divergenceReason": { "type": "string", "maxLength": 500 },
+        "notes": { "type": "string", "maxLength": 1500 },
+        "ownerId": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["platform", "sourceType", "externalHash", "recordDate", "grossAmount", "netAmount", "matchStatus", "ownerId", "createdAt", "updatedAt"]
+    },
+    "InsurancePolicy": {
+      "title": "InsurancePolicy",
+      "description": "Vehicle insurance policies with Carta Verde, authorized usage types (particular, rent_a_car, tvde, uber_eats), coverages, deductibles, and expiry enforcement",
+      "type": "object",
+      "properties": {
+        "companyId": { "type": "string", "maxLength": 128 },
+        "policyNumber": { "type": "string", "maxLength": 80 },
+        "insurerName": { "type": "string", "maxLength": 160 },
+        "vehicleId": { "type": "string", "maxLength": 128 },
+        "vehiclePlate": { "type": "string", "maxLength": 32 },
+        "primaryUsage": { "type": "string", "enum": ["particular", "rent_a_car", "tvde", "uber_eats"] },
+        "authorizedUsages": { "type": "array", "items": { "type": "string" } },
+        "greenCardNumber": { "type": "string", "maxLength": 80 },
+        "greenCardExpiryDate": { "type": "string", "maxLength": 20 },
+        "startDate": { "type": "string", "maxLength": 20 },
+        "expiryDate": { "type": "string", "maxLength": 20 },
+        "premiumAmount": { "type": "number" },
+        "deductibleAmount": { "type": "number" },
+        "status": { "type": "string", "enum": ["active", "expiring", "expired", "suspended", "cancelled"] },
+        "ownerId": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["policyNumber", "insurerName", "vehicleId", "vehiclePlate", "primaryUsage", "authorizedUsages", "greenCardNumber", "greenCardExpiryDate", "startDate", "expiryDate", "premiumAmount", "deductibleAmount", "status", "ownerId", "createdAt", "updatedAt"]
+    },
+    "InsuranceClaim": {
+      "title": "InsuranceClaim",
+      "description": "Accident reports, photos, appraisals, indemnities, replacement vehicles, fault responsibility, and workshop repair links",
+      "type": "object",
+      "properties": {
+        "companyId": { "type": "string", "maxLength": 128 },
+        "claimNumber": { "type": "string", "maxLength": 80 },
+        "insurerName": { "type": "string", "maxLength": 160 },
+        "vehicleId": { "type": "string", "maxLength": 128 },
+        "vehiclePlate": { "type": "string", "maxLength": 32 },
+        "accidentDateTime": { "type": "string", "maxLength": 32 },
+        "location": { "type": "string", "maxLength": 250 },
+        "description": { "type": "string", "maxLength": 4000 },
+        "faultStatus": { "type": "string", "enum": ["pending", "driver_client", "third_party", "shared", "no_fault"] },
+        "estimatedRepairCost": { "type": "number" },
+        "approvedIndemnity": { "type": "number" },
+        "deductibleCharged": { "type": "number" },
+        "status": { "type": "string", "enum": ["reported", "under_appraisal", "approved", "in_repair", "indemnified", "closed", "rejected"] },
+        "ownerId": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["claimNumber", "insurerName", "vehicleId", "vehiclePlate", "accidentDateTime", "location", "description", "faultStatus", "estimatedRepairCost", "approvedIndemnity", "deductibleCharged", "status", "ownerId", "createdAt", "updatedAt"]
+    },
+    "TrafficFineToll": {
+      "title": "TrafficFineToll",
+      "description": "Traffic fines and unpaid tolls with automatic driver/contract identification by plate and date-time, contests, payments, and authorized driver recharge",
+      "type": "object",
+      "properties": {
+        "companyId": { "type": "string", "maxLength": 128 },
+        "recordType": { "type": "string", "enum": ["fine", "toll"] },
+        "processNumber": { "type": "string", "maxLength": 80 },
+        "authority": { "type": "string", "maxLength": 160 },
+        "vehicleId": { "type": "string", "maxLength": 128 },
+        "vehiclePlate": { "type": "string", "maxLength": 32 },
+        "infractionDateTime": { "type": "string", "maxLength": 32 },
+        "description": { "type": "string", "maxLength": 2000 },
+        "amount": { "type": "number" },
+        "dueDate": { "type": "string", "maxLength": 20 },
+        "status": { "type": "string", "enum": ["received", "driver_identified", "contested", "paid_by_company", "charge_approved", "charged_to_driver", "archived", "cancelled"] },
+        "ownerId": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["recordType", "processNumber", "authority", "vehicleId", "vehiclePlate", "infractionDateTime", "description", "amount", "dueDate", "status", "ownerId", "createdAt", "updatedAt"]
+    },
+    "VehicleSaleDeal": {
+      "title": "VehicleSaleDeal",
+      "description": "Vehicle purchase and sales deals with stock cost breakdown, margin, trade-ins, proposals, financing, installments, warranties, IRN transfer, commissions, and individual profit",
+      "type": "object",
+      "properties": {
+        "companyId": { "type": "string", "maxLength": 128 },
+        "dealNumber": { "type": "string", "maxLength": 60 },
+        "vehicleId": { "type": "string", "maxLength": 128 },
+        "vehiclePlate": { "type": "string", "maxLength": 32 },
+        "vehicleLabel": { "type": "string", "maxLength": 180 },
+        "stockEntryDate": { "type": "string", "maxLength": 20 },
+        "purchasePrice": { "type": "number" },
+        "totalCost": { "type": "number" },
+        "askingPrice": { "type": "number" },
+        "agreedSalePrice": { "type": "number" },
+        "netProfit": { "type": "number" },
+        "status": { "type": "string", "enum": ["in_stock", "preparing", "available", "proposal", "reserved", "financed", "sold", "delivered", "cancelled"] },
+        "ownerId": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["dealNumber", "vehicleId", "vehiclePlate", "vehicleLabel", "stockEntryDate", "purchasePrice", "totalCost", "askingPrice", "agreedSalePrice", "netProfit", "status", "ownerId", "createdAt", "updatedAt"]
+    },
+    "AiActionProposal": {
+      "title": "AiActionProposal",
+      "description": "SIDÃO EM AÇÃO AI financial or contractual action proposals requiring human approval",
+      "type": "object",
+      "properties": {
+        "companyId": { "type": "string", "maxLength": 128 },
+        "title": { "type": "string", "maxLength": 180 },
+        "category": { "type": "string", "enum": ["financial", "contractual", "accounting", "pricing", "maintenance"] },
+        "summary": { "type": "string", "maxLength": 2000 },
+        "proposedChanges": { "type": "string", "maxLength": 2000 },
+        "requestedBy": { "type": "string", "maxLength": 120 },
+        "status": { "type": "string", "enum": ["pending_approval", "approved", "rejected"] },
+        "ownerId": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "category", "summary", "proposedChanges", "requestedBy", "status", "ownerId", "createdAt", "updatedAt"]
+    },
+    "PortalRequest": {
+      "title": "PortalRequest",
+      "description": "Client and TVDE driver private portal requests, breakdown reports, and roadside assistance tickets",
+      "type": "object",
+      "properties": {
+        "companyId": { "type": "string", "maxLength": 128 },
+        "requesterRole": { "type": "string", "enum": ["client", "driver"] },
+        "requesterUserId": { "type": "string", "maxLength": 128 },
+        "requesterEmail": { "type": "string", "maxLength": 180 },
+        "requesterName": { "type": "string", "maxLength": 160 },
+        "requestType": { "type": "string", "enum": ["roadside_assistance", "breakdown_report", "general_message", "document_request", "booking_extension"] },
+        "subject": { "type": "string", "maxLength": 180 },
+        "message": { "type": "string", "maxLength": 3000 },
+        "urgency": { "type": "string", "enum": ["normal", "high", "emergency"] },
+        "status": { "type": "string", "enum": ["open", "in_progress", "resolved", "closed"] },
+        "ownerId": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["requesterRole", "requesterUserId", "requesterEmail", "requesterName", "requestType", "subject", "message", "urgency", "status", "ownerId", "createdAt", "updatedAt"]
+    },
+    "WebsiteConfig": {
+      "title": "WebsiteConfig",
+      "description": "SAF Rent a Car | Braga commercial website configuration, configurable logo, official social links, services, SEO, privacy policy, announcements, and published vehicle listings (private preview by default)",
+      "type": "object",
+      "properties": {
+        "companyId": { "type": "string", "maxLength": 128 },
+        "isExternallyPublished": { "type": "boolean" },
+        "siteTitle": { "type": "string", "maxLength": 160 },
+        "logoUrl": { "type": "string", "maxLength": 250000 },
+        "heroImageUrl": { "type": "string", "maxLength": 350000 },
+        "heroHeadline": { "type": "string", "maxLength": 240 },
+        "whatsappNumber": { "type": "string", "maxLength": 40 },
+        "whatsappUrl": { "type": "string", "maxLength": 300 },
+        "instagramUrl": { "type": "string", "maxLength": 300 },
+        "tiktokUrl": { "type": "string", "maxLength": 300 },
+        "contactEmail": { "type": "string", "maxLength": 180 },
+        "contactAddress": { "type": "string", "maxLength": 240 },
+        "openingHours": { "type": "string", "maxLength": 160 },
+        "ownerId": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["isExternallyPublished", "siteTitle", "heroHeadline", "whatsappNumber", "ownerId", "createdAt", "updatedAt"]
+    },
+    "WebsiteInquiry": {
+      "title": "WebsiteInquiry",
+      "description": "Availability, reservation, and quote requests submitted through SAF Rent a Car | Braga commercial website linked to vehicles with awaiting_confirmation status",
+      "type": "object",
+      "properties": {
+        "companyId": { "type": "string", "maxLength": 128 },
+        "inquiryType": { "type": "string", "enum": ["booking_particular", "booking_tvde", "booking_slot", "booking_uber_eats", "vehicle_purchase", "contact"] },
+        "modality": { "type": "string", "enum": ["particular", "tvde", "slot", "uber_eats", "sale"] },
+        "customerName": { "type": "string", "maxLength": 160 },
+        "customerContact": { "type": "string", "maxLength": 180 },
+        "customerEmail": { "type": "string", "maxLength": 180 },
+        "customerPhone": { "type": "string", "maxLength": 40 },
+        "vehicleId": { "type": "string", "maxLength": 128 },
+        "vehicleLabel": { "type": "string", "maxLength": 160 },
+        "consentGiven": { "type": "boolean" },
+        "status": { "type": "string", "enum": ["awaiting_confirmation", "new", "contacted", "converted", "archived"] },
+        "ownerId": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["inquiryType", "customerName", "customerEmail", "customerPhone", "consentGiven", "status", "ownerId", "createdAt", "updatedAt"]
+    },
+    "BackupSnapshot": {
+      "title": "BackupSnapshot",
+      "description": "Daily automatic and manual ERP backup manifests with version history, SHA-256 checksums, and retention policy",
+      "type": "object",
+      "properties": {
+        "companyId": { "type": "string", "maxLength": 128 },
+        "snapshotName": { "type": "string", "maxLength": 160 },
+        "triggerType": { "type": "string", "enum": ["automatic_daily", "manual", "pre_update"] },
+        "versionTag": { "type": "string", "maxLength": 40 },
+        "totalCollections": { "type": "number" },
+        "totalRecords": { "type": "number" },
+        "checksumSha256": { "type": "string", "maxLength": 128 },
+        "sizeBytes": { "type": "number" },
+        "createdByName": { "type": "string", "maxLength": 120 },
+        "ownerId": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["snapshotName", "triggerType", "versionTag", "totalCollections", "totalRecords", "checksumSha256", "sizeBytes", "createdByName", "ownerId", "createdAt", "updatedAt"]
+    },
+    "Party": {
+      "title": "Party",
+      "description": "Unified person or company entity holding one or multiple profiles (client, supplier, driver) with structured address, validated NIF/NIPC, and linked legacy IDs",
+      "type": "object",
+      "properties": {
+        "partyCode": { "type": "string", "maxLength": 40 },
+        "entityType": { "type": "string", "enum": ["individual", "company"] },
+        "profiles": { "type": "array" },
+        "name": { "type": "string", "maxLength": 160 },
+        "taxId": { "type": "string", "maxLength": 40 },
+        "taxCountry": { "type": "string", "maxLength": 16 },
+        "normalizedTaxKey": { "type": "string", "maxLength": 60 },
+        "address": { "type": "object" },
+        "phone": { "type": "string", "maxLength": 40 },
+        "whatsapp": { "type": "string", "maxLength": 40 },
+        "email": { "type": "string", "maxLength": 160 },
+        "primaryContactName": { "type": "string", "maxLength": 120 },
+        "employerCompanyPartyId": { "type": "string", "maxLength": 128 },
+        "idDocument": { "type": "object" },
+        "drivingLicense": { "type": "object" },
+        "linkedClientId": { "type": "string", "maxLength": 128 },
+        "linkedSupplierId": { "type": "string", "maxLength": 128 },
+        "status": { "type": "string", "enum": ["active", "overdue", "blocked", "archived"] },
+        "ownerId": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["entityType", "profiles", "name", "taxId", "taxCountry", "address", "status", "ownerId", "createdAt", "updatedAt"]
+    },
+    "PartyPrivateAttachment": {
+      "title": "PartyPrivateAttachment",
+      "description": "Private front/back identification or driving license scan protected by view_attachments RBAC policy",
+      "type": "object",
+      "properties": {
+        "partyId": { "type": "string", "maxLength": 128 },
+        "documentKind": { "type": "string", "enum": ["id_document", "driving_license", "other"] },
+        "side": { "type": "string", "enum": ["front", "back", "single"] },
+        "fileName": { "type": "string", "maxLength": 180 },
+        "mimeType": { "type": "string", "maxLength": 80 },
+        "dataUrl": { "type": "string", "maxLength": 400000 },
+        "uploadedBy": { "type": "string", "maxLength": 120 },
+        "uploadedByUid": { "type": "string", "maxLength": 128 },
+        "uploadedAt": { "type": "string", "maxLength": 40 },
+        "ownerId": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["partyId", "documentKind", "side", "fileName", "mimeType", "dataUrl", "uploadedBy", "uploadedByUid", "uploadedAt", "ownerId", "createdAt", "updatedAt"]
+    },
+    "DriverWorkLog": {
+      "title": "DriverWorkLog",
+      "description": "Digital TVDE Livrete Individual de Controlo (LIC) work time log tracking driving, other work, availability, rest, and vehicle mileage for Portuguese 10h/24h compliance",
+      "type": "object",
+      "properties": {
+        "companyId": { "type": "string", "maxLength": 128 },
+        "driverId": { "type": "string", "maxLength": 128 },
+        "driverName": { "type": "string", "maxLength": 160 },
+        "driverUserId": { "type": "string", "maxLength": 128 },
+        "driverNif": { "type": "string", "maxLength": 40 },
+        "cmtvdeNumber": { "type": "string", "maxLength": 60 },
+        "vehicleId": { "type": "string", "maxLength": 128 },
+        "vehiclePlate": { "type": "string", "maxLength": 32 },
+        "activity": { "type": "string", "enum": ["driving", "other_work", "availability", "rest"] },
+        "startAt": { "type": "string", "maxLength": 40 },
+        "endAt": { "type": "string", "maxLength": 40 },
+        "durationMinutes": { "type": "number" },
+        "startKm": { "type": "number" },
+        "endKm": { "type": "number" },
+        "locationLabel": { "type": "string", "maxLength": 160 },
+        "notes": { "type": "string", "maxLength": 1000 },
+        "source": { "type": "string", "enum": ["driver_app", "admin_manual", "admin_rectification"] },
+        "editedBy": { "type": "string", "maxLength": 128 },
+        "editedByName": { "type": "string", "maxLength": 120 },
+        "editedReason": { "type": "string", "maxLength": 400 },
+        "ownerId": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["driverId", "driverName", "activity", "startAt", "source", "ownerId", "createdAt", "updatedAt"]
+    },
+    "IntegrationSecretVault": {
+      "title": "IntegrationSecretVault",
+      "description": "Admin-only AES-256-GCM encrypted server-side credentials for external fleet, TVDE, fuel, toll, and workshop APIs",
+      "type": "object",
+      "properties": {
+        "platform": { "type": "string", "maxLength": 40 },
+        "companyId": { "type": "string", "maxLength": 128 },
+        "baseUrl": { "type": "string", "maxLength": 400 },
+        "authType": { "type": "string", "enum": ["bearer", "api_key_header", "basic", "oauth2_client_credentials"] },
+        "encPayload": { "type": "string", "maxLength": 8000 },
+        "iv": { "type": "string", "maxLength": 64 },
+        "authTag": { "type": "string", "maxLength": 64 },
+        "keyVersion": { "type": "string", "maxLength": 16 },
+        "updatedAt": { "type": "string", "maxLength": 40 },
+        "updatedByUid": { "type": "string", "maxLength": 128 },
+        "updatedByEmail": { "type": "string", "maxLength": 160 }
+      },
+      "required": ["platform", "companyId", "baseUrl", "authType", "encPayload", "iv", "authTag", "keyVersion", "updatedAt", "updatedByUid", "updatedByEmail"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Authenticated ERP staff profiles and granular RBAC assignments"
+    },
+    "/users/{userId}/security/{docId}": {
+      "schema": { "$ref": "#/entities/UserMfaConfig" },
+      "description": "Isolated private TOTP 2FA secret and backup codes"
+    },
+    "/admins/{userId}": {
+      "schema": { "$ref": "#/entities/AdminRecord" },
+      "description": "Trusted administrator and superadministrator registry"
+    },
+    "/roles/{roleId}": {
+      "schema": { "$ref": "#/entities/RoleDefinition" },
+      "description": "Custom and system-overridden RBAC permission profiles"
+    },
+    "/companies/{companyId}": {
+      "schema": { "$ref": "#/entities/CompanyConfig" },
+      "description": "Multi-company configuration for Portugal and Brazil"
+    },
+    "/user_sessions/{sessionId}": {
+      "schema": { "$ref": "#/entities/UserSession" },
+      "description": "Active user sessions with remote revocation"
+    },
+    "/access_logs/{logId}": {
+      "schema": { "$ref": "#/entities/AccessLog" },
+      "description": "Immutable access and security event history"
+    },
+    "/audit_logs/{logId}": {
+      "schema": { "$ref": "#/entities/AuditLog" },
+      "description": "Immutable data modification audit trail with before/after diffs"
+    },
+    "/vehicles/{vehicleId}": {
+      "schema": { "$ref": "#/entities/Vehicle" },
+      "description": "Fleet vehicles inventory"
+    },
+    "/clients/{clientId}": {
+      "schema": { "$ref": "#/entities/Client" },
+      "description": "Rent-a-car clients and TVDE drivers"
+    },
+    "/contracts/{contractId}": {
+      "schema": { "$ref": "#/entities/Contract" },
+      "description": "Rental and TVDE contracts"
+    },
+    "/bank_accounts/{accountId}": {
+      "schema": { "$ref": "#/entities/BankAccount" },
+      "description": "Treasury bank accounts"
+    },
+    "/transactions/{transactionId}": {
+      "schema": { "$ref": "#/entities/Transaction" },
+      "description": "Financial ledger transactions"
+    },
+    "/tvde_earnings/{earningId}": {
+      "schema": { "$ref": "#/entities/TvdeEarning" },
+      "description": "Uber and Bolt platform earnings"
+    },
+    "/documents/{documentId}": {
+      "schema": { "$ref": "#/entities/FleetDocument" },
+      "description": "Compliance documents and renewals"
+    },
+    "/maintenances/{maintenanceId}": {
+      "schema": { "$ref": "#/entities/MaintenanceOrder" },
+      "description": "Maintenance and workshop orders"
+    },
+    "/client_events/{eventId}": {
+      "schema": { "$ref": "#/entities/ClientEvent" },
+      "description": "Client and driver incidents (sinistros) and traffic fines (multas)"
+    },
+    "/driver_vehicle_assignments/{assignmentId}": {
+      "schema": { "$ref": "#/entities/DriverVehicleAssignment" },
+      "description": "TVDE driver vehicle assignments with exact date-time periods"
+    },
+    "/driver_settlements/{settlementId}": {
+      "schema": { "$ref": "#/entities/DriverSettlement" },
+      "description": "Automated weekly TVDE driver settlements and accumulated balances"
+    },
+    "/vehicle_movements/{movementId}": {
+      "schema": { "$ref": "#/entities/VehicleMovement" },
+      "description": "Automatic vehicle movement history for deliveries, returns, substitutions, and workshop"
+    },
+    "/inspections/{inspectionId}": {
+      "schema": { "$ref": "#/entities/VehicleInspection" },
+      "description": "Digital delivery and return vehicle inspections with interactive 6-view damage map and signatures"
+    },
+    "/deposits/{depositId}": {
+      "schema": { "$ref": "#/entities/DepositRecord" },
+      "description": "Refundable security deposits separate from revenue/billing with admin approval and deductions"
+    },
+    "/cash_sessions/{sessionId}": {
+      "schema": { "$ref": "#/entities/CashSession" },
+      "description": "Cash register opening and closing sessions"
+    },
+    "/bank_transfers/{transferId}": {
+      "schema": { "$ref": "#/entities/BankTransfer" },
+      "description": "Internal treasury transfers between bank and cash accounts"
+    },
+    "/bank_statement_lines/{lineId}": {
+      "schema": { "$ref": "#/entities/BankStatementLine" },
+      "description": "Imported CSV/OFX bank statement lines for duplicate-safe bank reconciliation"
+    },
+    "/chart_of_accounts/{accountId}": {
+      "schema": { "$ref": "#/entities/SncAccount" },
+      "description": "Portuguese SNC Chart of Accounts (Classes 1-8) subject to accountant validation"
+    },
+    "/cost_centers/{centerId}": {
+      "schema": { "$ref": "#/entities/CostCenter" },
+      "description": "Accounting cost and profit centers including individual fleet vehicles"
+    },
+    "/journal_entries/{entryId}": {
+      "schema": { "$ref": "#/entities/JournalEntry" },
+      "description": "Balanced double-entry accounting journal entries (Diário, Razão, Balancete, IVA, Depreciações, Estornos)"
+    },
+    "/accounting_closures/{closureId}": {
+      "schema": { "$ref": "#/entities/AccountingClosure" },
+      "description": "Monthly and annual accounting period closures and locks"
+    },
+    "/invoices/{invoiceId}": {
+      "schema": { "$ref": "#/entities/InvoiceDocument" },
+      "description": "Commercial and fiscal invoicing documents with ATCUD, QR, SAF-T PT and PT provider integration"
+    },
+    "/suppliers/{supplierId}": {
+      "schema": { "$ref": "#/entities/Supplier" },
+      "description": "Registered suppliers with NIF, IBAN, payment terms, and evaluation ratings"
+    },
+    "/purchase_quotes/{quoteId}": {
+      "schema": { "$ref": "#/entities/PurchaseQuote" },
+      "description": "Requests for quotation and multi-supplier price comparisons"
+    },
+    "/purchase_orders/{orderId}": {
+      "schema": { "$ref": "#/entities/PurchaseOrder" },
+      "description": "Approved purchase orders with goods receipt, stock sync, and cost allocation"
+    },
+    "/supplier_invoices/{invoiceId}": {
+      "schema": { "$ref": "#/entities/SupplierInvoice" },
+      "description": "Supplier invoices, credit notes, and return notes with OCR extraction and AP linkage"
+    },
+    "/stock_parts/{partId}": {
+      "schema": { "$ref": "#/entities/StockPart" },
+      "description": "Workshop spare parts and consumables inventory with weighted average cost"
+    },
+    "/stock_movements/{movementId}": {
+      "schema": { "$ref": "#/entities/StockMovement" },
+      "description": "Stock in/out/inventory adjustment ledger movements"
+    },
+    "/integration_configs/{configId}": {
+      "schema": { "$ref": "#/entities/IntegrationConfig" },
+      "description": "Non-secret integration sync settings and saved column mappings"
+    },
+    "/integration_sync_logs/{logId}": {
+      "schema": { "$ref": "#/entities/IntegrationSyncLog" },
+      "description": "Audit log of API synchronizations and CSV/Excel/PDF file imports"
+    },
+    "/integration_records/{recordId}": {
+      "schema": { "$ref": "#/entities/IntegrationRecord" },
+      "description": "Deduplicated external records from Uber, Bolt, Uber Eats, Prio, Galp, Via Verde, and Cartrack"
+    },
+    "/insurance_policies/{policyId}": {
+      "schema": { "$ref": "#/entities/InsurancePolicy" },
+      "description": "Fleet insurance policies, Carta Verde, usage coverages, and delivery blocking rules"
+    },
+    "/insurance_claims/{claimId}": {
+      "schema": { "$ref": "#/entities/InsuranceClaim" },
+      "description": "Vehicle accident reports, appraisals, indemnities, replacement cars, and repairs"
+    },
+    "/traffic_fines_tolls/{recordId}": {
+      "schema": { "$ref": "#/entities/TrafficFineToll" },
+      "description": "Traffic fines and toll notices with automatic driver identification, contesting, and authorized recharges"
+    },
+    "/vehicle_sales/{saleId}": {
+      "schema": { "$ref": "#/entities/VehicleSaleDeal" },
+      "description": "Vehicle purchase and sales deals with full cost breakdown, proposals, financing, warranties, and profit"
+    },
+    "/ai_proposals/{proposalId}": {
+      "schema": { "$ref": "#/entities/AiActionProposal" },
+      "description": "SIDÃO EM AÇÃO AI proposals awaiting human approval"
+    },
+    "/portal_requests/{requestId}": {
+      "schema": { "$ref": "#/entities/PortalRequest" },
+      "description": "Client and TVDE driver private portal assistance, breakdown, and communication requests"
+    },
+    "/website_config/{configId}": {
+      "schema": { "$ref": "#/entities/WebsiteConfig" },
+      "description": "Commercial website publishing configuration, SEO, privacy policy, and published fleet listings"
+    },
+    "/website_inquiries/{inquiryId}": {
+      "schema": { "$ref": "#/entities/WebsiteInquiry" },
+      "description": "Commercial website booking and sales inquiries with GDPR consent"
+    },
+    "/backup_snapshots/{snapshotId}": {
+      "schema": { "$ref": "#/entities/BackupSnapshot" },
+      "description": "Audit manifest of ERP backups, media manifests, retention policy, and version history"
+    },
+    "/parties/{partyId}": {
+      "schema": { "$ref": "#/entities/Party" },
+      "description": "Unified Pessoas e Empresas registry linking Client, Supplier, and Driver profiles with structured addresses and document validation"
+    },
+    "/party_attachments/{attachmentId}": {
+      "schema": { "$ref": "#/entities/PartyPrivateAttachment" },
+      "description": "Private front/back ID and driving license scans isolated behind view_attachments RBAC policy"
+    },
+    "/vehicle_attachments/{attachmentId}": {
+      "schema": { "$ref": "#/entities/VehiclePrivateAttachment" },
+      "description": "Private vehicle purchase invoices and legal documents isolated behind vehicles RBAC policy"
+    },
+    "/driver_work_logs/{logId}": {
+      "schema": { "$ref": "#/entities/DriverWorkLog" },
+      "description": "TVDE digital Livrete Individual de Controlo (LIC) activity and driving time records"
+    },
+    "/integration_secrets/{secretId}": {
+      "schema": { "$ref": "#/entities/IntegrationSecretVault" },
+      "description": "Admin-only AES-256-GCM encrypted API credentials vault accessed exclusively by backend proxy routes"
+    }
+  }
+}

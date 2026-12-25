@@ -1,0 +1,8 @@
+{
+  "name": "SAF RENT A CAR ERP 10.0",
+  "description": "Sistema empresarial ERP completo para gestão de frota, contratos rent-a-car, operações TVDE (Uber e Bolt), tesouraria, manutenção e dashboard executivo — Sidnei Faria Unipessoal Lda., Braga, Portugal.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
